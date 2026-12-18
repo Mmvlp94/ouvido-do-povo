@@ -4,6 +4,8 @@
 //  Cores da marca, fontes embutidas (Bebas Neue + Inter, licenca OFL),
 //  knobs modernos, botoes, cabecalho e paineis.
 //  Esta pasta e copiada igual para cada plugin da colecao.
+//  v1.1: arco dos knobs bipolares sai do zero (ver setupKnob / setArcOrigin)
+//  v1.2: campos de texto arredondados e barra de rolagem fina
 // =============================================================================
 #include <JuceHeader.h>
 #include "MNKitBinary.h"
@@ -105,11 +107,31 @@ namespace mn
             g.setColour (track);
             g.strokePath (trackPath, juce::PathStrokeType (stroke, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
 
+            // Origem do arco: knobs bipolares (faixa que passa pelo zero, ex.: ganho -18..+18,
+            // pan) desenham a partir do 0; os demais, a partir do minimo. Automatico pela faixa.
+            float originPos = 0.0f;
+            const auto origin = s.getProperties()["mnArcOrigin"];
+            if (! origin.isVoid())
+                originPos = (float) s.valueToProportionOfLength ((double) origin);
+            else if (s.getMinimum() < 0.0 && s.getMaximum() > 0.0)
+                originPos = (float) s.valueToProportionOfLength (0.0);
+            const float originA = startA + originPos * (endA - startA);
+
+            // marca discreta na origem (so em knob bipolar)
+            if (originPos > 0.001f)
+            {
+                const auto t1 = c.getPointOnCircumference (arcR - stroke * 1.1f, originA);
+                const auto t2 = c.getPointOnCircumference (arcR + stroke * 1.1f, originA);
+                g.setColour (cream.withAlpha (0.35f));
+                g.drawLine ({ t1, t2 }, 1.2f);
+            }
+
             // arco de valor + brilho
-            if (pos > 0.001f)
+            if (std::abs (pos - originPos) > 0.001f)
             {
                 juce::Path valuePath;
-                valuePath.addCentredArc (c.x, c.y, arcR, arcR, 0.0f, startA, angle, true);
+                valuePath.addCentredArc (c.x, c.y, arcR, arcR, 0.0f,
+                                         juce::jmin (originA, angle), juce::jmax (originA, angle), true);
                 g.setColour (gold.withAlpha (hover ? 0.22f : 0.14f));
                 g.strokePath (valuePath, juce::PathStrokeType (stroke * 3.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
                 g.setColour (gold);
@@ -295,6 +317,16 @@ namespace mn
     }
 
     // Knob padrao da colecao (sem caixa de texto: o valor aparece no centro)
+    // REGRA DO ARCO: o arco sai de onde o parametro "nao faz nada".
+    //  - faixa que passa pelo zero (ganho em dB, pan) -> arco sai do 0, automatico
+    //  - faixa so positiva (freq, Q, mix, attack) -> arco sai do minimo, automatico
+    //  - outro ponto neutro (ex.: ratio 1:1, pitch 1.0x) -> chame setArcOrigin
+    inline void setArcOrigin (juce::Slider& s, double neutralValue)
+    {
+        s.getProperties().set ("mnArcOrigin", neutralValue);
+        s.repaint();
+    }
+
     inline void setupKnob (juce::Slider& s)
     {
         s.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);

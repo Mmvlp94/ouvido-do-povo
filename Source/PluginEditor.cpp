@@ -110,6 +110,7 @@ OuvidoDoPovoEditor::OuvidoDoPovoEditor (OuvidoDoPovoProcessor& p)
     matchAtt  = std::make_unique<ButtonAttachment> (processor.params, "levelmatch", levelMatch);
     output.setDoubleClickReturnValue (true, 0.0);
     volume.setDoubleClickReturnValue (true, 0.5);
+    setArcOrigin (volume, 0.5); // 50% = volume neutro
 
     setSize (780, 496);
     timerCallback();
