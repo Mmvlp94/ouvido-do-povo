@@ -190,6 +190,31 @@ namespace mn
             g.drawText (b.getButtonText(), r.withLeft (pill.getRight() + 10.0f), juce::Justification::centredLeft);
         }
 
+        // Campos de texto arredondados
+        void fillTextEditorBackground (juce::Graphics& g, int w, int h, juce::TextEditor&) override
+        {
+            g.setColour (colours::panel);
+            g.fillRoundedRectangle (juce::Rectangle<float> (0, 0, (float) w, (float) h).reduced (0.5f), 8.0f);
+        }
+
+        void drawTextEditorOutline (juce::Graphics& g, int w, int h, juce::TextEditor& t) override
+        {
+            using namespace colours;
+            const bool focus = t.hasKeyboardFocus (true) && ! t.isReadOnly();
+            g.setColour (focus ? gold : (t.isMouseOver (true) ? gold.withAlpha (0.55f) : line));
+            g.drawRoundedRectangle (juce::Rectangle<float> (0, 0, (float) w, (float) h).reduced (0.5f), 8.0f, focus ? 1.5f : 1.0f);
+        }
+
+        // Barra de rolagem fina
+        void drawScrollbar (juce::Graphics& g, juce::ScrollBar&, int x, int y, int w, int h, bool vertical,
+                            int thumbStart, int thumbSize, bool over, bool) override
+        {
+            auto thumb = vertical ? juce::Rectangle<float> ((float) x + (float) w * 0.5f - 2.0f, (float) thumbStart, 4.0f, (float) thumbSize)
+                                  : juce::Rectangle<float> ((float) thumbStart, (float) y + (float) h * 0.5f - 2.0f, (float) thumbSize, 4.0f);
+            g.setColour (colours::gold.withAlpha (over ? 0.6f : 0.3f));
+            g.fillRoundedRectangle (thumb.reduced (0.0f, 2.0f), 2.0f);
+        }
+
         juce::Font getComboBoxFont (juce::ComboBox&) override { return bodySemi (14.0f); }
         juce::Font getPopupMenuFont() override               { return body (14.0f); }
         juce::Font getLabelFont (juce::Label& l) override     { return l.getFont(); }
