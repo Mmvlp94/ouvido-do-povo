@@ -1,4 +1,4 @@
-# Ouvido do Povo (VST3)
+# Meia Noite Ouvido do Povo (VST3)
 
 Simulador da Meia Noite Produções de onde a música vai tocar. Coloque no master e alterne entre os aparelhos para conferir a mix:
 

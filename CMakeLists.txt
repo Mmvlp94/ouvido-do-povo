@@ -31,7 +31,7 @@ juce_add_plugin(OuvidoDoPovo
     PLUGIN_MANUFACTURER_CODE Mnpd
     PLUGIN_CODE Odp1
     FORMATS VST3
-    PRODUCT_NAME "Ouvido do Povo"
+    PRODUCT_NAME "Meia Noite Ouvido do Povo"
     IS_SYNTH FALSE
     NEEDS_MIDI_INPUT FALSE
     NEEDS_MIDI_OUTPUT FALSE
